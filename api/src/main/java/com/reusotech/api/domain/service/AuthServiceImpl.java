@@ -6,10 +6,14 @@ import com.reusotech.api.domain.dto.RegisterRequestDTO;
 import com.reusotech.api.domain.dto.UsuarioResponseDTO;
 import com.reusotech.api.domain.exception.BusinessRuleException;
 import com.reusotech.api.domain.repository.UsuarioRepository;
+import com.reusotech.api.persistence.entity.RolEnum;
 import com.reusotech.api.persistence.entity.Usuario;
 import com.reusotech.api.security.JwtService;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +60,11 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public UsuarioResponseDTO register(RegisterRequestDTO request) {
+        if (request.getRol() == RolEnum.SUPERVISOR && !isCurrentUserSupervisor()) {
+            throw new AccessDeniedException(
+                    "No tiene permisos para auto-asignarse el rol SUPERVISOR desde el registro público"
+            );
+        }
         if (usuarioRepository.existsByUsername(request.getUsername().trim())) {
             throw new BusinessRuleException("El nombre de usuario ya está registrado");
         }
@@ -73,5 +82,14 @@ public class AuthServiceImpl implements AuthService {
 
         Usuario guardado = usuarioRepository.save(usuario);
         return UsuarioResponseDTO.fromEntity(guardado);
+    }
+
+    private boolean isCurrentUserSupervisor() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return false;
+        }
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_SUPERVISOR".equals(a.getAuthority()));
     }
 }

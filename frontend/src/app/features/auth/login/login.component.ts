@@ -83,10 +83,10 @@ interface DemoAccount {
         </div>
 
         <!-- Right Login Form Panel -->
-        <div class="col-lg-6 bg-white p-4 p-lg-5 d-flex flex-column justify-content-center">
+        <div class="col-lg-6 auth-form-panel p-4 p-lg-5 d-flex flex-column justify-content-center">
           <div class="mx-auto w-100" style="max-width: 420px;">
             <div class="mb-4">
-              <h2 class="font-display fw-bold h3 mb-1 text-dark">Iniciar Sesión</h2>
+              <h2 class="font-display fw-bold h3 mb-1">Iniciar Sesión</h2>
               <p class="text-muted small mb-0">
                 Ingrese sus credenciales corporativas o seleccione un perfil de prueba.
               </p>
@@ -101,7 +101,7 @@ interface DemoAccount {
               <div class="mb-3">
                 <label class="form-label" for="username">Usuario</label>
                 <div class="input-group">
-                  <span class="input-group-text bg-light border-end-0 text-secondary">
+                  <span class="input-group-text border-end-0">
                     <i class="bi bi-person"></i>
                   </span>
                   <input
@@ -120,7 +120,7 @@ interface DemoAccount {
               <div class="mb-4">
                 <label class="form-label" for="password">Contraseña</label>
                 <div class="input-group">
-                  <span class="input-group-text bg-light border-end-0 text-secondary">
+                  <span class="input-group-text border-end-0">
                     <i class="bi bi-lock"></i>
                   </span>
                   <input
@@ -135,7 +135,8 @@ interface DemoAccount {
                   />
                   <button
                     type="button"
-                    class="input-group-text bg-light text-secondary"
+                    class="input-group-text"
+                    aria-label="Mostrar u ocultar contraseña"
                     (click)="showPassword.set(!showPassword())"
                   >
                     <i class="bi" [ngClass]="showPassword() ? 'bi-eye-slash' : 'bi-eye'"></i>
@@ -160,7 +161,7 @@ interface DemoAccount {
 
             <div class="text-center mt-3 pt-3 border-top">
               <span class="text-muted small">¿Necesita registrar un nuevo operador? </span>
-              <a routerLink="/register" class="fw-semibold text-decoration-none" style="color: #059669;">
+              <a routerLink="/register" class="fw-semibold text-decoration-none link-accent">
                 Crear cuenta RBAC
               </a>
             </div>
@@ -180,6 +181,9 @@ interface DemoAccount {
       box-shadow: none !important;
     }
     .auth-hero { background: var(--rt-surface-2); border-right: 1px solid var(--rt-border); color: var(--rt-text) !important; }
+    .auth-form-panel { background: var(--rt-surface); color: var(--rt-text); }
+    .link-accent { color: var(--rt-accent); }
+    .link-accent:hover { color: var(--rt-accent-hover); }
     .hero-pill {
       background: var(--rt-accent-soft);
       color: var(--rt-accent);

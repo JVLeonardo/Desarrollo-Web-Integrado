@@ -12,6 +12,7 @@ import {
 } from '../../../core/models';
 import { EstadoBadgeComponent } from '../../../shared/components/estado-badge/estado-badge.component';
 import { AlertBannerComponent } from '../../../shared/components/alert-banner/alert-banner.component';
+import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { EquipoFormComponent } from '../equipo-form/equipo-form.component';
 import { CambioEstadoModalComponent } from '../cambio-estado-modal/cambio-estado-modal.component';
 
@@ -24,6 +25,7 @@ import { CambioEstadoModalComponent } from '../cambio-estado-modal/cambio-estado
     RouterModule,
     EstadoBadgeComponent,
     AlertBannerComponent,
+    ConfirmModalComponent,
     EquipoFormComponent,
     CambioEstadoModalComponent
   ],
@@ -219,6 +221,17 @@ import { CambioEstadoModalComponent } from '../cambio-estado-modal/cambio-estado
         (cancelled)="equipoSeleccionadoEstado.set(null)"
       ></app-cambio-estado-modal>
     }
+
+    <app-confirm-modal
+      [visible]="!!equipoSeleccionadoBaja()"
+      title="Confirmar baja lógica del activo"
+      [message]="equipoSeleccionadoBaja() ? '¿Dar de baja el equipo ' + equipoSeleccionadoBaja()!.serial + ' (' + equipoSeleccionadoBaja()!.tipo + ')?' : ''"
+      detail="El registro se marcará como inactivo (activo = false), pero su Pasaporte Digital y trazabilidad permanecerán intactos para auditoría."
+      confirmLabel="Dar de baja"
+      [loading]="bajaLoading()"
+      (confirmed)="ejecutarBajaLogica()"
+      (cancelled)="equipoSeleccionadoBaja.set(null)"
+    ></app-confirm-modal>
   `,
   styles: [`
     .filters {
@@ -305,6 +318,8 @@ export class EquiposListComponent implements OnInit {
   readonly mostrarModalForm = signal(false);
   readonly equipoSeleccionadoForm = signal<EquipoResponseDTO | null>(null);
   readonly equipoSeleccionadoEstado = signal<EquipoResponseDTO | null>(null);
+  readonly equipoSeleccionadoBaja = signal<EquipoResponseDTO | null>(null);
+  readonly bajaLoading = signal(false);
 
   readonly equiposFiltrados = computed(() => {
     const texto = this.filtroTexto().trim().toLowerCase();
@@ -405,18 +420,25 @@ export class EquiposListComponent implements OnInit {
   }
 
   confirmarBajaLogica(equipo: EquipoResponseDTO): void {
-    const confirmar = window.confirm(
-      `¿Dar de baja "${equipo.serial}" (${equipo.tipo})?\nEl registro y su pasaporte digital se conservan para auditoría (activo = false).`
-    );
-    if (!confirmar) return;
+    this.equipoSeleccionadoBaja.set(equipo);
+  }
 
+  ejecutarBajaLogica(): void {
+    const equipo = this.equipoSeleccionadoBaja();
+    if (!equipo) return;
+
+    this.bajaLoading.set(true);
     this.error.set(null);
     this.equipoService.desactivarEquipo(equipo.id).subscribe({
       next: () => {
+        this.bajaLoading.set(false);
+        this.equipoSeleccionadoBaja.set(null);
         this.successMessage.set(`Baja lógica aplicada a ${equipo.serial}. Su pasaporte permanece íntegro.`);
         this.cargarEquipos();
       },
       error: (err: ApiErrorResponse) => {
+        this.bajaLoading.set(false);
+        this.equipoSeleccionadoBaja.set(null);
         this.error.set(err);
       }
     });

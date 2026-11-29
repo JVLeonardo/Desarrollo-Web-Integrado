@@ -11,8 +11,8 @@ $border:      #242c38;
 $border-strong: #323c4b;
 
 $text:        #e4e9ef;
-$text-muted:  #8793a3;
-$text-faint:  #5f6b7a;
+$text-muted:  #9aa6b8;
+$text-faint:  #798699;
 
 $accent:      #3aa57c;   // esmeralda apagado
 $accent-hover:#46b88d;
@@ -210,6 +210,18 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .form-select { background-image: var(--bs-form-select-bg-img); }
 .form-label { @include label-caps; margin-bottom: 0.4rem; }
 .form-text { color: $text-faint; }
+.form-control.is-invalid, .form-select.is-invalid {
+  border-color: $danger;
+  &:focus {
+    border-color: $danger;
+    box-shadow: 0 0 0 3px rgba(217, 100, 90, 0.22);
+  }
+}
+.invalid-feedback {
+  color: $danger;
+  font-size: 0.75rem;
+  margin-top: 0.3rem;
+}
 
 // ---- Tablas ------------------------------------------------------------------
 .table-eco {

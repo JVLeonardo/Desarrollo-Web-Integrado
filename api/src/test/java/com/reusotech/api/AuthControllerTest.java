@@ -66,4 +66,22 @@ class AuthControllerTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error").value("CREDENCIALES_INVALIDAS"));
     }
+
+    @Test
+    @DisplayName("Seguridad: Registro anónimo NO puede auto-asignarse rol SUPERVISOR (403 Forbidden)")
+    void testRegistroAnonimoSupervisorDebeFallar() throws Exception {
+        RegisterRequestDTO register = new RegisterRequestDTO(
+                "atacante_sup",
+                "claveSegura123",
+                "Usuario Intruso",
+                "intruso@reusotech.com",
+                RolEnum.SUPERVISOR
+        );
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(register)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("ACCESO_DENEGADO"));
+    }
 }

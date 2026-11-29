@@ -48,12 +48,19 @@ import { AlertBannerComponent } from '../../../shared/components/alert-banner/al
                 name="username"
                 type="text"
                 class="form-control"
+                [class.is-invalid]="usernameCtrl.invalid && (usernameCtrl.dirty || usernameCtrl.touched)"
                 placeholder="Ej. tecnico_sede_norte"
                 [(ngModel)]="form.username"
+                #usernameCtrl="ngModel"
                 required
                 minlength="3"
                 maxlength="50"
               />
+              @if (usernameCtrl.invalid && (usernameCtrl.dirty || usernameCtrl.touched)) {
+                <div class="invalid-feedback d-block">
+                  Debe tener entre 3 y 50 caracteres.
+                </div>
+              }
             </div>
 
             <div class="col-md-6">
@@ -63,11 +70,18 @@ import { AlertBannerComponent } from '../../../shared/components/alert-banner/al
                 name="password"
                 type="password"
                 class="form-control"
+                [class.is-invalid]="passwordCtrl.invalid && (passwordCtrl.dirty || passwordCtrl.touched)"
                 placeholder="Mínimo 6 caracteres"
                 [(ngModel)]="form.password"
+                #passwordCtrl="ngModel"
                 required
                 minlength="6"
               />
+              @if (passwordCtrl.invalid && (passwordCtrl.dirty || passwordCtrl.touched)) {
+                <div class="invalid-feedback d-block">
+                  Mínimo 6 caracteres requeridos.
+                </div>
+              }
             </div>
 
             <div class="col-12">
@@ -77,10 +91,18 @@ import { AlertBannerComponent } from '../../../shared/components/alert-banner/al
                 name="nombreCompleto"
                 type="text"
                 class="form-control"
+                [class.is-invalid]="nombreCtrl.invalid && (nombreCtrl.dirty || nombreCtrl.touched)"
                 placeholder="Ej. Ing. Carlos Mendoza"
                 [(ngModel)]="form.nombreCompleto"
+                #nombreCtrl="ngModel"
                 required
+                minlength="3"
               />
+              @if (nombreCtrl.invalid && (nombreCtrl.dirty || nombreCtrl.touched)) {
+                <div class="invalid-feedback d-block">
+                  Ingrese el nombre completo del operador.
+                </div>
+              }
             </div>
 
             <div class="col-12">
@@ -90,10 +112,18 @@ import { AlertBannerComponent } from '../../../shared/components/alert-banner/al
                 name="email"
                 type="email"
                 class="form-control"
+                [class.is-invalid]="emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)"
                 placeholder="carlos.mendoza@reusotech.com"
                 [(ngModel)]="form.email"
+                #emailCtrl="ngModel"
                 required
+                email
               />
+              @if (emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)) {
+                <div class="invalid-feedback d-block">
+                  Ingrese un correo electrónico válido.
+                </div>
+              }
             </div>
 
             <div class="col-12">
@@ -157,13 +187,9 @@ export class RegisterComponent {
   private readonly router = inject(Router);
 
   readonly rolesMeta = ROLES_METADATA;
-  readonly rolesDisponibles: RolEnum[] = [
-    'RECEPCION',
-    'TECNICO',
-    'SUPERVISOR',
-    'AUDITOR',
-    'ENTIDAD_APORTANTE'
-  ];
+  readonly rolesDisponibles: RolEnum[] = this.authService.hasAnyRole(['SUPERVISOR'])
+    ? ['RECEPCION', 'TECNICO', 'SUPERVISOR', 'AUDITOR', 'ENTIDAD_APORTANTE']
+    : ['RECEPCION', 'TECNICO', 'AUDITOR', 'ENTIDAD_APORTANTE'];
 
   form: RegisterRequestDTO = {
     username: '',

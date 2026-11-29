@@ -88,12 +88,19 @@ import { AlertBannerComponent } from '../../../shared/components/alert-banner/al
                 name="motivo"
                 rows="2"
                 class="form-control"
+                [class.is-invalid]="(motivoCtrl.dirty || motivoCtrl.touched) && form.motivo.trim().length < 5"
                 placeholder="Describa las pruebas realizadas, repuestos instalados o razón del cambio de estado..."
                 [(ngModel)]="form.motivo"
+                #motivoCtrl="ngModel"
                 required
                 minlength="5"
                 maxlength="500"
               ></textarea>
+              @if ((motivoCtrl.dirty || motivoCtrl.touched) && form.motivo.trim().length < 5) {
+                <div class="invalid-feedback d-block">
+                  Ingrese un dictamen técnico de al menos 5 caracteres ({{ form.motivo.trim().length }}/5).
+                </div>
+              }
             </div>
 
             @if (requiereEvidencia) {

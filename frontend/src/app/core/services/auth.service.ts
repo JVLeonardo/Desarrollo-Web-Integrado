@@ -50,7 +50,14 @@ export class AuthService {
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    const token = localStorage.getItem(this.TOKEN_KEY);
+    if (!token) return null;
+    if (this.isTokenExpired(token)) {
+      localStorage.removeItem(this.TOKEN_KEY);
+      localStorage.removeItem(this.USER_KEY);
+      return null;
+    }
+    return token;
   }
 
   hasAnyRole(roles: RolEnum[]): boolean {
@@ -80,11 +87,29 @@ export class AuthService {
 
   private loadStoredUser(): AuthResponseDTO | null {
     try {
+      const token = localStorage.getItem(this.TOKEN_KEY);
       const raw = localStorage.getItem(this.USER_KEY);
-      if (!raw) return null;
+      if (!token || !raw || this.isTokenExpired(token)) {
+        localStorage.removeItem(this.TOKEN_KEY);
+        localStorage.removeItem(this.USER_KEY);
+        return null;
+      }
       return JSON.parse(raw) as AuthResponseDTO;
     } catch {
       return null;
+    }
+  }
+
+  private isTokenExpired(token: string): boolean {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) return true;
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64)) as { exp?: number };
+      if (!payload.exp) return false;
+      return Date.now() >= payload.exp * 1000;
+    } catch {
+      return true;
     }
   }
 }

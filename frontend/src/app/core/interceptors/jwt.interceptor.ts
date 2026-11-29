@@ -8,11 +8,11 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.getToken();
 
-  const isAuthEndpoint =
-    req.url.includes('/api/auth/login') || req.url.includes('/api/auth/register');
+  const isLoginEndpoint = req.url.includes('/api/auth/login');
+  const isAuthEndpoint = isLoginEndpoint || req.url.includes('/api/auth/register');
 
   let authReq = req;
-  if (token && !isAuthEndpoint) {
+  if (token && !isLoginEndpoint) {
     authReq = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`

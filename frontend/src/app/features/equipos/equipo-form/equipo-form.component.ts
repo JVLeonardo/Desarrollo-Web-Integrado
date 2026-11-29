@@ -57,12 +57,25 @@ import { AlertBannerComponent } from '../../../shared/components/alert-banner/al
                 name="serial"
                 type="text"
                 class="form-control"
+                [class.is-invalid]="serialCtrl.invalid && (serialCtrl.dirty || serialCtrl.touched)"
                 placeholder="Ej. DEMO-LAP-2026-01"
                 [(ngModel)]="form.serial"
+                #serialCtrl="ngModel"
                 required
+                minlength="3"
                 maxlength="100"
               />
-              <div class="form-text small">Validación estricta anti-duplicados (HTTP 409).</div>
+              @if (serialCtrl.invalid && (serialCtrl.dirty || serialCtrl.touched)) {
+                <div class="invalid-feedback d-block">
+                  @if (serialCtrl.errors?.['required']) {
+                    El número de serie es obligatorio.
+                  } @else if (serialCtrl.errors?.['minlength']) {
+                    Debe tener al menos 3 caracteres.
+                  }
+                </div>
+              } @else {
+                <div class="form-text small">Validación estricta anti-duplicados (HTTP 409).</div>
+              }
             </div>
 
             <div class="col-md-6">
@@ -72,12 +85,24 @@ import { AlertBannerComponent } from '../../../shared/components/alert-banner/al
                 name="tipo"
                 type="text"
                 class="form-control"
+                [class.is-invalid]="tipoCtrl.invalid && (tipoCtrl.dirty || tipoCtrl.touched)"
                 list="tiposSugeridos"
                 placeholder="Ej. Laptop, PC de escritorio, Monitor"
                 [(ngModel)]="form.tipo"
+                #tipoCtrl="ngModel"
                 required
+                minlength="2"
                 maxlength="80"
               />
+              @if (tipoCtrl.invalid && (tipoCtrl.dirty || tipoCtrl.touched)) {
+                <div class="invalid-feedback d-block">
+                  @if (tipoCtrl.errors?.['required']) {
+                    El tipo o categoría del equipo es obligatorio.
+                  } @else if (tipoCtrl.errors?.['minlength']) {
+                    Ingrese al menos 2 caracteres.
+                  }
+                </div>
+              }
               <datalist id="tiposSugeridos">
                 <option value="Laptop"></option>
                 <option value="PC de escritorio"></option>
@@ -127,7 +152,7 @@ import { AlertBannerComponent } from '../../../shared/components/alert-banner/al
             <button
               type="submit"
               class="btn btn-eco-primary d-flex align-items-center gap-2"
-              [disabled]="loading() || !form.serial.trim() || !form.tipo.trim()"
+              [disabled]="loading() || form.serial.trim().length < 3 || form.tipo.trim().length < 2"
             >
               @if (loading()) {
                 <span class="spinner-border spinner-border-sm"></span>
